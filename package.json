@@ -1,0 +1,44 @@
+{
+  "name": "enso-therapist-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "format": "prettier --write app lib tests supabase *.ts *.json *.mjs",
+    "format:check": "prettier --check app lib tests supabase *.ts *.json *.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "fflate": "0.8.4",
+    "lucide-react": "1.88.0",
+    "next": "16.5.0",
+    "papaparse": "5.7.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "read-excel-file": "9.3.24",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/papaparse": "5.5.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "pg": "8.23.1",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vitest": "4.0.18"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

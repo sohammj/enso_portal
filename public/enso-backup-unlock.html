@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Enso backup unlock</title>
+    <style>
+      body {
+        max-width: 40rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        color: #1f3144;
+        font:
+          1rem/1.6 system-ui,
+          sans-serif;
+      }
+      h1 {
+        line-height: 1.2;
+      }
+      label,
+      input,
+      button {
+        display: block;
+        margin-top: 0.5rem;
+      }
+      input,
+      button {
+        font: inherit;
+        max-width: 100%;
+      }
+      input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.4rem;
+      }
+      button {
+        padding: 0.4rem 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Unlock an Enso backup</h1>
+    <p>
+      Open this file on an encrypted device. Choose an encrypted Enso backup
+      part from the backup storage account and enter the backup key held by the
+      practice owner. This page works offline.
+    </p>
+    <form id="unlock">
+      <label for="archive">Backup file (.enso)</label>
+      <input id="archive" type="file" accept=".enso" required />
+      <label for="key">Backup key</label>
+      <input
+        id="key"
+        type="password"
+        spellcheck="false"
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Unlock and download ZIP</button>
+    </form>
+    <p id="status" role="status"></p>
+    <script>
+      const form = document.getElementById("unlock");
+      const archive = document.getElementById("archive");
+      const keyField = document.getElementById("key");
+      const status = document.getElementById("status");
+      const button = form.querySelector("button");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        status.textContent = "Unlocking…";
+        try {
+          const file = archive.files[0];
+          if (!file || file.size < 37 || file.size > 34 * 1024 * 1024)
+            throw Error("Invalid archive file");
+          const raw = new Uint8Array(await file.arrayBuffer());
+          const magic = new TextEncoder().encode("ENSOBK01");
+          if (magic.some((value, i) => value !== raw[i]))
+            throw Error("Unsupported archive format");
+          const keyBytes = Uint8Array.from(
+            atob(keyField.value.trim()),
+            (value) => value.charCodeAt(0),
+          );
+          if (keyBytes.length !== 32) throw Error("Invalid key length");
+          const key = await crypto.subtle.importKey(
+            "raw",
+            keyBytes,
+            "AES-GCM",
+            false,
+            ["decrypt"],
+          );
+          keyBytes.fill(0);
+
+          const ciphertext = new Uint8Array(raw.length - 20);
+          ciphertext.set(raw.subarray(36));
+          ciphertext.set(raw.subarray(20, 36), raw.length - 36);
+          const zip = await crypto.subtle.decrypt(
+            {
+              name: "AES-GCM",
+              iv: raw.subarray(8, 20),
+              additionalData: magic,
+              tagLength: 128,
+            },
+            key,
+            ciphertext,
+          );
+
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(
+            new Blob([zip], { type: "application/zip" }),
+          );
+          link.href = url;
+          link.download = file.name.replace(/\.enso$/i, "") + ".zip";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          status.textContent =
+            "ZIP ready. Extract all parts into the same private folder.";
+        } catch {
+          status.textContent =
+            "Unable to unlock. Check that the file and backup key belong together.";
+        } finally {
+          keyField.value = "";
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

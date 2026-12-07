@@ -1,0 +1,6 @@
+node_modules
+.next
+.test-pg
+*.sql
+package-lock.json
+test-results

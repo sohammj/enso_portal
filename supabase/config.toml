@@ -1,0 +1,7 @@
+project_id = "enso-therapist-portal"
+[auth]
+enable_signup = false
+minimum_password_length = 14
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
