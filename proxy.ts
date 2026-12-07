@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { canShowDemo } from "@/lib/app-mode";
 export function proxy(request: NextRequest) {
   if (
     process.env.APP_MODE === "demo" &&
@@ -7,7 +8,7 @@ export function proxy(request: NextRequest) {
     return new NextResponse("Local demo only", { status: 403 });
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
-  const demoBlob = dev && process.env.APP_MODE === "demo" ? " blob:" : "";
+  const demoBlob = canShowDemo() ? " blob:" : "";
   const csp = `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'${dev ? " ws:" : ""}${demoBlob}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'${dev ? "" : "; upgrade-insecure-requests"}`;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);

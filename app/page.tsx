@@ -1,21 +1,16 @@
-import Portal from "./portal";
-export const dynamic = "force-dynamic";
+import { canShowDemo } from "@/lib/app-mode";
 import Brand from "./brand";
+import Portal from "./portal";
+
+export const dynamic = "force-dynamic";
 export default function Page() {
-  const demo =
-    process.env.APP_MODE === "demo" &&
-    !process.env.VERCEL &&
-    process.env.NODE_ENV !== "production";
-  return demo ? (
+  return canShowDemo() ? (
     <Portal />
   ) : (
     <main className="gate">
       <Brand />
       <h1>Private therapist workspace</h1>
-      <p>
-        Production access is locked pending configuration and verification. Demo
-        mode runs only on a local development server.
-      </p>
+      <p>Production access requires a configured therapist account.</p>
       <a href="/login">Therapist sign in →</a>
     </main>
   );

@@ -12,7 +12,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. `APP_MODE=demo` is explicit, works only in development on localhost, and is denied on Vercel. Records and uploaded demo files stay in browser memory. Reload resets them. Do not enter real information. The sample date is 7 December 2026 in Asia/Kolkata.
+Open http://127.0.0.1:3000. `APP_MODE=demo` runs locally. A Vercel deployment with no `APP_MODE` and no live credentials displays the fictional demo. You can also set `APP_MODE=hosted-demo` there to select it explicitly. Production APIs stay locked in either demo mode. Records and uploaded demo files stay in browser memory and reset on reload. Do not enter real information.
+
+Hosted demos do not register scheduled jobs. `vercel.json` leaves the schedule list empty. When preparing a separate production deployment, set `APP_MODE=production`, configure the service credentials, and arrange the Google and backup schedules described in the production guides.
 
 ## What is implemented
 

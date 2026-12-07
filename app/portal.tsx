@@ -983,7 +983,7 @@ export default function Portal({
             <ShieldCheck size={16} />{" "}
             {production
               ? "Private therapist workspace"
-              : "Local fictional demo"}
+              : "Fictional demo"}
           </div>
           <div className="muted mini">
             {production
